@@ -1,6 +1,3 @@
 {
-  "rewrites": [
-    { "source": "/api/chat", "destination": "/api/chat" },
-    { "source": "/(.*)",     "destination": "/iching.html" }
-  ]
+  "cleanUrls": true
 }
