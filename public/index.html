@@ -2,199 +2,1063 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#120c06">
-<title>易经问道</title>
-<meta name="description" content="三钱起卦，以《周易》原文为本，解你心中所问。">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>易经占卜 · 问道天机</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600;700&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1208;
+    --paper: #f5ead8;
+    --gold: #c9952a;
+    --gold-light: #e8c56a;
+    --red: #8b2020;
+    --shadow: rgba(26,18,8,0.3);
+    --mist: rgba(245,234,216,0.85);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--ink);
+    color: var(--ink);
+    font-family: 'Noto Serif SC', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background */
+  .bg {
+    position: fixed; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 60% 80% at 20% 50%, #2a1a08 0%, transparent 60%),
+      radial-gradient(ellipse 50% 60% at 80% 30%, #1a0a02 0%, transparent 55%),
+      linear-gradient(160deg, #0d0a05 0%, #1e140a 40%, #0a0705 100%);
+  }
+
+  .bg::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.6;
+  }
+
+  /* Floating particles */
+  .particles { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+  .particle {
+    position: absolute;
+    width: 2px; height: 2px;
+    background: var(--gold);
+    border-radius: 50%;
+    opacity: 0;
+    animation: float-particle linear infinite;
+  }
+
+  @keyframes float-particle {
+    0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(-10vh) translateX(var(--drift)); opacity: 0; }
+  }
+
+  /* Main container */
+  .container {
+    position: relative; z-index: 2;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 40px 0 50px;
+    animation: fade-down 1.2s ease both;
+  }
+
+  .header-symbol {
+    font-size: 3rem;
+    color: var(--gold);
+    letter-spacing: 2rem;
+    margin-bottom: 16px;
+    text-shadow: 0 0 30px rgba(201,149,42,0.5);
+    display: block;
+    animation: glow-pulse 3s ease-in-out infinite;
+  }
+
+  @keyframes glow-pulse {
+    0%, 100% { text-shadow: 0 0 20px rgba(201,149,42,0.4); }
+    50% { text-shadow: 0 0 50px rgba(201,149,42,0.8), 0 0 80px rgba(201,149,42,0.3); }
+  }
+
+  .header h1 {
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: clamp(2.2rem, 6vw, 3.5rem);
+    color: var(--gold-light);
+    letter-spacing: 0.3em;
+    line-height: 1.2;
+    text-shadow: 0 2px 20px rgba(201,149,42,0.4);
+  }
+
+  .header-sub {
+    margin-top: 12px;
+    font-size: 0.85rem;
+    color: rgba(201,149,42,0.6);
+    letter-spacing: 0.5em;
+    font-weight: 300;
+  }
+
+  .divider {
+    display: flex; align-items: center; gap: 16px;
+    margin: 20px auto;
+    max-width: 300px;
+  }
+  .divider::before, .divider::after {
+    content: ''; flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .divider span {
+    color: var(--gold);
+    font-size: 1.2rem;
+  }
+
+  /* Question card */
+  .question-card {
+    background: rgba(245,234,216,0.06);
+    border: 1px solid rgba(201,149,42,0.25);
+    border-radius: 4px;
+    padding: 40px;
+    margin-bottom: 30px;
+    backdrop-filter: blur(10px);
+    animation: fade-up 1s ease 0.3s both;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .question-card::before {
+    content: '問';
+    position: absolute;
+    right: 20px; top: 10px;
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: 8rem;
+    color: rgba(201,149,42,0.06);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .question-label {
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: 1rem;
+    color: var(--gold);
+    letter-spacing: 0.3em;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .question-label::after {
+    content: ''; flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(201,149,42,0.4), transparent);
+  }
+
+  textarea {
+    width: 100%;
+    background: rgba(245,234,216,0.04);
+    border: 1px solid rgba(201,149,42,0.2);
+    border-radius: 3px;
+    color: var(--paper);
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1rem;
+    line-height: 1.8;
+    padding: 18px 20px;
+    resize: none;
+    height: 100px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    outline: none;
+  }
+
+  textarea::placeholder { color: rgba(245,234,216,0.25); }
+  textarea:focus {
+    border-color: rgba(201,149,42,0.5);
+    box-shadow: 0 0 20px rgba(201,149,42,0.1);
+  }
+
+  /* Button */
+  .btn-cast {
+    display: block;
+    width: 100%;
+    margin-top: 24px;
+    padding: 18px;
+    background: linear-gradient(135deg, #7a3f0a, #c9952a, #7a3f0a);
+    background-size: 200% 200%;
+    border: none;
+    border-radius: 3px;
+    color: #fdf3e0;
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: 1.2rem;
+    letter-spacing: 0.5em;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+    animation: gradient-shift 4s ease infinite;
+  }
+
+  @keyframes gradient-shift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  .btn-cast:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(201,149,42,0.3);
+  }
+  .btn-cast:active { transform: translateY(0); }
+  .btn-cast:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* Casting animation */
+  .casting-overlay {
+    display: none;
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(10,7,4,0.95);
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 30px;
+  }
+  .casting-overlay.active { display: flex; }
+
+  .yarrow-container {
+    display: flex; gap: 8px; align-items: flex-end;
+    height: 120px;
+  }
+
+  .yarrow {
+    width: 3px;
+    background: linear-gradient(180deg, var(--gold-light), var(--gold));
+    border-radius: 2px;
+    transform-origin: bottom center;
+    animation: yarrow-wave 1.5s ease-in-out infinite;
+    box-shadow: 0 0 8px rgba(201,149,42,0.5);
+  }
+
+  @keyframes yarrow-wave {
+    0%, 100% { transform: scaleY(0.3) rotate(-3deg); opacity: 0.4; }
+    50% { transform: scaleY(1) rotate(3deg); opacity: 1; }
+  }
+
+  .casting-text {
+    color: var(--gold);
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.4em;
+    animation: text-flicker 0.8s ease-in-out infinite;
+  }
+
+  @keyframes text-flicker {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+
+  /* Result */
+  .result {
+    display: none;
+    animation: fade-up 0.8s ease both;
+  }
+  .result.show { display: block; }
+
+  /* Hexagram display */
+  .hexagram-card {
+    background: rgba(245,234,216,0.05);
+    border: 1px solid rgba(201,149,42,0.3);
+    border-radius: 4px;
+    padding: 50px 40px;
+    text-align: center;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hexagram-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, rgba(201,149,42,0.05) 0%, transparent 70%);
+  }
+
+  .hex-number {
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: 0.85rem;
+    color: rgba(201,149,42,0.6);
+    letter-spacing: 0.4em;
+    margin-bottom: 20px;
+  }
+
+  .hex-lines {
+    display: inline-flex;
+    flex-direction: column-reverse;
+    gap: 10px;
+    margin: 20px auto;
+  }
+
+  .hex-line {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    animation: line-reveal 0.4s ease forwards;
+  }
+
+  @keyframes line-reveal {
+    from { opacity: 0; transform: translateX(-20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .line-bar {
+    width: 70px; height: 8px;
+    background: var(--gold);
+    border-radius: 2px;
+    box-shadow: 0 0 8px rgba(201,149,42,0.4);
+  }
+
+  .line-bar.broken {
+    width: 30px;
+  }
+
+  .hex-name {
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: 3.5rem;
+    color: var(--gold-light);
+    letter-spacing: 0.3em;
+    margin: 20px 0 8px;
+    text-shadow: 0 0 30px rgba(201,149,42,0.5);
+  }
+
+  .hex-title {
+    font-size: 1rem;
+    color: rgba(245,234,216,0.7);
+    letter-spacing: 0.2em;
+  }
+
+  .hex-symbol-bg {
+    position: absolute;
+    right: -10px; bottom: -20px;
+    font-size: 15rem;
+    color: rgba(201,149,42,0.04);
+    font-family: serif;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  /* Interpretation sections */
+  .interp-card {
+    background: rgba(245,234,216,0.04);
+    border: 1px solid rgba(201,149,42,0.15);
+    border-radius: 4px;
+    padding: 30px 35px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+
+  .interp-card + .interp-card { border-top-color: rgba(201,149,42,0.15); }
+
+  .section-tag {
+    display: inline-block;
+    background: rgba(201,149,42,0.15);
+    border: 1px solid rgba(201,149,42,0.3);
+    color: var(--gold);
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.3em;
+    padding: 4px 12px;
+    border-radius: 2px;
+    margin-bottom: 16px;
+  }
+
+  .interp-text {
+    color: rgba(245,234,216,0.85);
+    font-size: 0.95rem;
+    line-height: 2;
+    letter-spacing: 0.05em;
+    white-space: pre-line;   /* 让"一、二、三、"建议各占一行 */
+  }
+  /* 流式输出时的光标 */
+  .stream-cursor {
+    display: inline-block; width: 2px; height: 1em;
+    background: var(--gold); margin-left: 3px; vertical-align: -0.15em;
+    animation: cursor-blink 0.9s steps(2) infinite;
+  }
+  @keyframes cursor-blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+
+  /* 动爻爻辞卡片 */
+  .yaoci-list { display: flex; flex-direction: column; gap: 10px; }
+  .yaoci-row {
+    display: flex; align-items: baseline; gap: 14px;
+    padding: 10px 14px;
+    background: rgba(232,90,58,0.05);
+    border-left: 2px solid rgba(232,90,58,0.55);
+    border-radius: 2px;
+  }
+  .yaoci-name {
+    font-family: 'ZCOOL XiaoWei', serif;
+    color: #e87a5a; font-size: 1.05rem; letter-spacing: 0.15em;
+    flex-shrink: 0; min-width: 44px;
+  }
+  .yaoci-text {
+    color: rgba(245,234,216,0.88); font-size: 0.95rem;
+    letter-spacing: 0.08em; line-height: 1.8;
+  }
+  .yaoci-rule {
+    margin-top: 14px; font-size: 0.78rem; line-height: 1.8;
+    color: rgba(201,149,42,0.6); letter-spacing: 0.08em;
+  }
+  .yaoci-rule b { color: rgba(201,149,42,0.85); font-weight: 400; }
+
+  /* 结果操作栏：复制 / 存图 */
+  .result-actions {
+    display: flex; gap: 12px; margin-top: 24px;
+  }
+  .result-actions button {
+    flex: 1; padding: 12px;
+    background: rgba(201,149,42,0.06);
+    border: 1px solid rgba(201,149,42,0.28);
+    border-radius: 3px; color: rgba(201,149,42,0.8);
+    font-family: 'ZCOOL XiaoWei', serif; font-size: 0.9rem;
+    letter-spacing: 0.25em; cursor: pointer; transition: all 0.3s;
+  }
+  .result-actions button:hover { background: rgba(201,149,42,0.14); color: var(--gold-light); border-color: rgba(201,149,42,0.5); }
+  .result-actions button:disabled { opacity: 0.5; cursor: wait; }
+
+  /* 轻提示 */
+  .toast {
+    position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%) translateY(20px);
+    background: rgba(26,18,8,0.95); color: var(--gold-light);
+    border: 1px solid rgba(201,149,42,0.4); border-radius: 3px;
+    padding: 10px 22px; font-size: 0.85rem; letter-spacing: 0.2em;
+    opacity: 0; pointer-events: none; transition: all 0.3s; z-index: 9999;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .ai-loading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: rgba(201,149,42,0.6);
+    font-size: 0.9rem;
+    letter-spacing: 0.2em;
+  }
+
+  .dot-loader span {
+    display: inline-block;
+    width: 6px; height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+    margin: 0 2px;
+    animation: dot-bounce 1.2s ease-in-out infinite;
+  }
+  .dot-loader span:nth-child(2) { animation-delay: 0.2s; }
+  .dot-loader span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes dot-bounce {
+    0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+
+  /* Question answer section */
+  .answer-card {
+    background: linear-gradient(135deg, rgba(139,32,32,0.1), rgba(201,149,42,0.08));
+    border: 1px solid rgba(139,32,32,0.3);
+    border-left: 3px solid var(--red);
+    border-radius: 4px;
+    padding: 30px 35px;
+    margin-bottom: 16px;
+  }
+
+  .answer-card .section-tag {
+    background: rgba(139,32,32,0.2);
+    border-color: rgba(139,32,32,0.4);
+    color: #d4706a;
+  }
+
+  /* Reset button */
+  .btn-reset {
+    display: block;
+    width: 100%;
+    margin-top: 30px;
+    padding: 15px;
+    background: transparent;
+    border: 1px solid rgba(201,149,42,0.3);
+    border-radius: 3px;
+    color: rgba(201,149,42,0.7);
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: 1rem;
+    letter-spacing: 0.4em;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .btn-reset:hover {
+    background: rgba(201,149,42,0.08);
+    border-color: rgba(201,149,42,0.5);
+    color: var(--gold);
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 40px 0 0;
+    color: rgba(201,149,42,0.3);
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    animation: fade-up 1s ease 0.6s both;
+  }
+
+  /* Animations */
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fade-down {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Moving line highlight */
+  .line-bar.moving {
+    background: linear-gradient(90deg, var(--gold), #e85a3a, var(--gold));
+    background-size: 200% 100%;
+    animation: moving-glow 1.5s ease-in-out infinite;
+    box-shadow: 0 0 16px rgba(232,90,58,0.6);
+  }
+  @keyframes moving-glow {
+    0%,100% { background-position:0% 50%; box-shadow:0 0 8px rgba(232,90,58,0.4); }
+    50% { background-position:100% 50%; box-shadow:0 0 20px rgba(232,90,58,0.9); }
+  }
+
+  .moving-dot {
+    width: 8px; height: 8px;
+    background: #e85a3a;
+    border-radius: 50%;
+    margin-left: 10px;
+    display: inline-block;
+    animation: dot-pulse 1s ease-in-out infinite;
+    box-shadow: 0 0 8px rgba(232,90,58,0.8);
+  }
+  @keyframes dot-pulse {
+    0%,100% { transform:scale(1); opacity:1; }
+    50% { transform:scale(1.4); opacity:0.7; }
+  }
+
+  /* Small hexagram lines for changed hex */
+  .hex-line-sm {
+    display: flex; gap: 6px; align-items: center;
+  }
+  .line-bar-sm {
+    width: 44px; height: 5px;
+    background: rgba(201,149,42,0.6);
+    border-radius: 1px;
+  }
+  .line-bar-sm.broken-sm { width: 18px; }
+
+  /* Casting overlay coin rows */
+  .casting-overlay { padding: 30px; }
+
+  .corner {
+    position: fixed;
+    width: 80px; height: 80px;
+    opacity: 0.15;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .corner svg { width: 100%; height: 100%; }
+  .corner.tl { top: 20px; left: 20px; }
+  .corner.tr { top: 20px; right: 20px; transform: scaleX(-1); }
+  .corner.bl { bottom: 20px; left: 20px; transform: scaleY(-1); }
+  .corner.br { bottom: 20px; right: 20px; transform: scale(-1); }
+
+  /* ── 历史记录 ── */
+  .history-btn {
+    position: fixed;
+    top: 20px; right: 20px;
+    background: rgba(201,149,42,0.12);
+    border: 1px solid rgba(201,149,42,0.35);
+    color: #c9952a;
+    font-family: inherit;
+    font-size: 0.8rem;
+    letter-spacing: 0.25em;
+    padding: 8px 16px;
+    border-radius: 2px;
+    cursor: pointer;
+    z-index: 200;
+    transition: background 0.2s;
+  }
+  .history-btn:hover { background: rgba(201,149,42,0.22); }
+
+  .history-panel {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(8,5,2,0.96);
+    z-index: 300;
+    overflow-y: auto;
+    padding: 40px 20px 80px;
+  }
+  .history-panel.open { display: block; }
+  .history-header {
+    max-width: 700px; margin: 0 auto 24px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .history-title {
+    font-family: inherit; font-size: 1.1rem;
+    color: #e8c56a; letter-spacing: 0.35em;
+  }
+  .history-close {
+    background: none; border: 1px solid rgba(201,149,42,0.3);
+    color: rgba(201,149,42,0.7); font-family: inherit;
+    font-size: 0.8rem; letter-spacing: 0.2em;
+    padding: 6px 14px; border-radius: 2px; cursor: pointer;
+  }
+  .history-delete-btn {
+    background: none; border: 1px solid rgba(139,32,32,0.35);
+    color: rgba(200,80,80,0.65); font-family: inherit;
+    font-size: 0.68rem; letter-spacing: 0.05em;
+    padding: 3px 9px; border-radius: 2px; cursor: pointer;
+    margin-left: 10px; transition: all 0.2s;
+  }
+  .history-delete-btn:hover {
+    border-color: rgba(200,80,80,0.7); color: rgba(220,100,100,0.95);
+    background: rgba(139,32,32,0.1);
+  }
+  .history-empty {
+    text-align: center; color: rgba(201,149,42,0.35);
+    font-size: 0.9rem; letter-spacing: 0.3em;
+    margin-top: 80px;
+  }
+  .history-item {
+    max-width: 700px; margin: 0 auto 16px;
+    background: rgba(245,234,216,0.04);
+    border: 1px solid rgba(201,149,42,0.18);
+    border-radius: 4px; padding: 20px 24px;
+    cursor: pointer; transition: border-color 0.2s;
+  }
+  .history-item:hover { border-color: rgba(201,149,42,0.4); }
+  .history-item-header {
+    display: flex; align-items: center;
+    justify-content: space-between; margin-bottom: 10px;
+  }
+  .history-hex-name {
+    font-family: inherit; font-size: 1.4rem;
+    color: #e8c56a; letter-spacing: 0.2em;
+  }
+  .history-date {
+    font-size: 0.72rem; color: rgba(201,149,42,0.45);
+    letter-spacing: 0.1em;
+  }
+  .history-question {
+    font-size: 0.85rem; color: rgba(245,234,216,0.65);
+    margin-bottom: 8px; line-height: 1.6;
+  }
+  .history-tags {
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .history-tag {
+    font-size: 0.72rem; color: rgba(201,149,42,0.6);
+    border: 1px solid rgba(201,149,42,0.2);
+    padding: 2px 8px; border-radius: 2px;
+    letter-spacing: 0.1em;
+  }
+  .history-answer {
+    margin-top: 12px; padding-top: 12px;
+    border-top: 1px solid rgba(201,149,42,0.1);
+    font-size: 0.83rem; color: rgba(245,234,216,0.55);
+    line-height: 1.8; display: none;
+  }
+  .history-item.expanded .history-answer { display: block; }
+  .history-expand-hint {
+    font-size: 0.7rem; color: rgba(201,149,42,0.35);
+    margin-top: 8px; letter-spacing: 0.15em;
+  }
+
+
+  /* ══════════════════════════════════════════
+     移动端适配 @media
+  ══════════════════════════════════════════ */
+  @media (max-width: 600px) {
+
+    /* 容器 */
+    .container {
+      padding: 20px 14px 60px;
+    }
+
+    /* 顶部装饰角隐藏 */
+    .corner { display: none; }
+
+    /* 历史记录按钮移到左上，避免遮挡 */
+    .history-btn {
+      top: 12px; right: 12px;
+      font-size: 0.72rem;
+      padding: 6px 11px;
+      letter-spacing: 0.1em;
+    }
+
+    /* 历史记录面板 */
+    .history-panel { padding: 20px 12px 60px; }
+    .history-item  { padding: 16px 16px; }
+    .history-title { font-size: 0.95rem; }
+
+    /* 头部 */
+    .header { padding: 36px 0 32px; }
+    .header-symbol {
+      font-size: 2rem;
+      letter-spacing: 1rem;
+    }
+    .header h1 {
+      font-size: clamp(1.8rem, 8vw, 2.6rem);
+      letter-spacing: 0.2em;
+    }
+    .header-sub {
+      font-size: 0.72rem;
+      letter-spacing: 0.3em;
+    }
+
+    /* 问题卡片 */
+    .question-card { padding: 24px 18px; }
+    .question-card::before { font-size: 5rem; }
+
+    textarea {
+      font-size: 0.95rem;
+      padding: 14px 14px;
+      height: 90px;
+    }
+
+    .btn-cast {
+      font-size: 1rem;
+      padding: 15px;
+      margin-top: 18px;
+      letter-spacing: 0.35em;
+    }
+
+    /* 起卦遮罩 */
+    .casting-overlay { padding: 20px 16px; gap: 20px; }
+    .casting-text {
+      font-size: 1rem;
+      letter-spacing: 0.25em;
+    }
+
+    /* 卦象卡片 */
+    .hexagram-card { padding: 32px 20px; }
+    .hex-name { font-size: 2.6rem; }
+    .hex-symbol-bg { font-size: 9rem; right: -6px; bottom: -14px; }
+
+    /* 爻线变细变短 */
+    .line-bar        { width: 52px; height: 6px; }
+    .line-bar.broken { width: 22px; }
+    .hex-lines       { gap: 8px; }
+
+    /* 小变卦爻线 */
+    .line-bar-sm        { width: 34px; height: 4px; }
+    .line-bar-sm.broken-sm { width: 14px; }
+
+    /* 变卦区域：竖向排列 */
+    #changedHexSection .interp-card > div,
+    #changedHexSection > div {
+      flex-direction: column !important;
+      gap: 14px !important;
+    }
+
+    /* 解读卡片 */
+    .interp-card  { padding: 20px 18px; }
+    .answer-card  { padding: 20px 18px; }
+    .interp-text  { font-size: 0.9rem; line-height: 1.9; }
+    .section-tag  { font-size: 0.74rem; }
+
+    /* 重置按钮 */
+    .btn-reset {
+      font-size: 0.9rem;
+      padding: 13px;
+      letter-spacing: 0.3em;
+    }
+
+    /* 页脚 */
+    .footer { font-size: 0.68rem; letter-spacing: 0.2em; }
+  }
+
+  /* 超小屏（iPhone SE等320px宽）额外微调 */
+  @media (max-width: 360px) {
+    .header h1       { font-size: 1.6rem; }
+    .hex-name        { font-size: 2.2rem; }
+    .line-bar        { width: 44px; }
+    .line-bar.broken { width: 18px; }
+    .question-card   { padding: 18px 14px; }
+    .interp-card,
+    .answer-card     { padding: 16px 14px; }
+  }
+
+
+  /* ── 新增：右上角按钮组、今日一卦入口、卦典、追问（沿用原有样式，仅补排版） ── */
+  .top-actions { position: fixed; top: 20px; right: 20px; z-index: 200; display: flex; gap: 10px; }
+  .top-actions .history-btn { position: static; }
+  .daily-entry { cursor: pointer; transition: border-color 0.3s; animation: fade-up 1s ease 0.45s both; }
+  .daily-entry:hover { border-color: rgba(201,149,42,0.4); }
+  .daily-entry-row { display: flex; align-items: center; gap: 22px; }
+  .daily-entry .hex-lines { margin: 0; gap: 6px; }
+  .daily-entry .line-bar { width: 44px; height: 5px; }
+  .daily-entry .line-bar.broken { width: 18px; }
+  .daily-entry .hex-name { font-size: 1.8rem; margin: 0 0 4px; letter-spacing: 0.2em; }
+  .daily-panel-inner { max-width: 700px; margin: 0 auto; }
+  .dict-yao { margin-top: 6px; }
+  .dict-yao b { color: #e8c56a; font-weight: 400; margin-right: 8px; }
+  .follow-item { margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid rgba(201,149,42,0.12); }
+  .follow-q { font-size: 0.85rem; color: rgba(232,197,106,0.85); letter-spacing: 0.08em; margin-bottom: 8px; line-height: 1.7; }
+  #followInput { height: 70px; }
+  #followSection .btn-reset { margin-top: 14px; }
+  @media (max-width: 600px) {
+    .top-actions { top: 12px; right: 12px; gap: 8px; }
+    .daily-entry .hex-name { font-size: 1.5rem; }
+  }
+</style>
 </head>
 <body>
+<!-- 右上角：卦典 + 问卦记录 -->
+<div class="top-actions">
+  <button class="history-btn" onclick="openDict()">📖 卦典</button>
+  <button class="history-btn" onclick="openHistory()">📜 问卦记录</button>
+</div>
 
-<div class="bg" aria-hidden="true"></div>
-<div class="particles" id="particles" aria-hidden="true"></div>
-
-<nav class="top-actions" aria-label="工具">
-  <button type="button" class="top-btn" data-open="dictPanel">卦典</button>
-  <button type="button" class="top-btn" data-open="historyPanel">问卦记录</button>
-</nav>
-
-<main class="container">
-
-  <!-- ========== 首页 ========== -->
-  <section id="home" class="view">
-    <header class="masthead">
-      <svg class="bagua-ring" viewBox="0 0 210 210" aria-hidden="true">
-        <circle cx="105" cy="105" r="96" fill="none" stroke="currentColor" stroke-width="0.8"/>
-        <circle cx="105" cy="105" r="70" fill="none" stroke="currentColor" stroke-width="0.5"/>
-        <g fill="currentColor" font-size="17" text-anchor="middle" dominant-baseline="central">
-          <text x="105" y="21">☰</text><text x="164.4" y="45.6">☴</text><text x="189" y="105">☵</text><text x="164.4" y="164.4">☶</text>
-          <text x="105" y="189">☷</text><text x="45.6" y="164.4">☳</text><text x="21" y="105">☲</text><text x="45.6" y="45.6">☱</text>
-        </g>
-      </svg>
-      <div class="masthead-symbol glow" aria-hidden="true">☰ ☵ ☴</div>
-      <h1 class="masthead-title glow">易经问道</h1>
-      <p class="masthead-sub">六十四卦　演万象之机</p>
-    </header>
-
-    <div class="card ask-card">
-      <span class="watermark" aria-hidden="true">問</span>
-      <label class="ask-label" for="questionInput">心中所问</label>
-      <textarea id="questionInput" maxlength="500" placeholder="把心中所惑写得具体些，比如：明年想从现在的公司跳槽去上海，值不值得？"></textarea>
-      <div class="ask-meta"><span>写得越具体，解得越准</span><span id="qCount">0 / 500</span></div>
-      <button type="button" class="btn-gold btn-cast" id="castBtn">起卦问道</button>
+<!-- 历史记录面板 -->
+<div class="history-panel" id="historyPanel">
+  <div class="history-header">
+    <div class="history-title">问卦记录</div>
+    <div>
+      <button class="history-close" onclick="closeHistory()">✕ 关闭</button>
     </div>
+  </div>
+  <div id="historyList"></div>
+</div>
 
-    <button type="button" class="card daily-entry" id="dailyEntry">
-      <span class="mini-hex" id="deLines" aria-hidden="true"></span>
-      <span class="daily-entry-text">
-        <span class="daily-entry-label">今日一卦</span>
-        <span class="daily-entry-name" id="deTitle"></span>
-        <span class="daily-entry-ci" id="deGuaCi"></span>
-      </span>
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
+<!-- 卦典面板 -->
+<div class="history-panel" id="dictPanel">
+  <div class="history-header">
+    <div class="history-title">六十四卦</div>
+    <div>
+      <button class="history-close" onclick="closePanel('dictPanel')">✕ 关闭</button>
+    </div>
+  </div>
+  <div id="dictList"></div>
+</div>
+
+<!-- 今日一卦面板 -->
+<div class="history-panel" id="dailyPanel">
+  <div class="history-header">
+    <div class="history-title">今日一卦</div>
+    <div>
+      <button class="history-close" onclick="closePanel('dailyPanel')">✕ 关闭</button>
+    </div>
+  </div>
+  <div class="daily-panel-inner">
+    <div class="hexagram-card">
+      <div class="hex-number" id="dHexNumber"></div>
+      <div class="hex-lines" id="dHexLines"></div>
+      <div class="hex-name" id="dHexName"></div>
+      <div class="hex-title" id="dHexTitle"></div>
+      <div class="hex-symbol-bg" id="dHexSymbolBg"></div>
+    </div>
+    <div class="interp-card">
+      <div class="section-tag">卦辞原文</div>
+      <div class="interp-text" id="dGuaCiRaw"></div>
+    </div>
+    <div class="interp-card">
+      <div class="section-tag">卦 辞</div>
+      <div class="interp-text" id="dGuaCi"></div>
+    </div>
+    <div class="interp-card">
+      <div class="section-tag">象 义</div>
+      <div class="interp-text" id="dXiangYi"></div>
+    </div>
+    <div class="answer-card">
+      <div class="section-tag">今日指引</div>
+      <div class="interp-text" id="dAnswer"></div>
+    </div>
+    <div class="interp-card">
+      <div class="section-tag">今日宜忌</div>
+      <div class="interp-text" id="dAdvice"></div>
+    </div>
+    <button class="btn-reset" id="dRetry" style="display:none" onclick="loadDaily(true)">✦ 重新获取 ✦</button>
+  </div>
+</div>
+
+
+<div class="bg"></div>
+
+<!-- Decorative corners -->
+<div class="corner tl">
+  <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M5 5 L5 35 M5 5 L35 5 M5 5 L25 25" stroke="#c9952a" stroke-width="1.5"/>
+    <circle cx="5" cy="5" r="3" fill="#c9952a"/>
+    <path d="M15 15 L45 15 M15 15 L15 45" stroke="#c9952a" stroke-width="0.7" opacity="0.5"/>
+  </svg>
+</div>
+<div class="corner tr"><svg viewBox="0 0 80 80" fill="none"><path d="M5 5 L5 35 M5 5 L35 5 M5 5 L25 25" stroke="#c9952a" stroke-width="1.5"/><circle cx="5" cy="5" r="3" fill="#c9952a"/><path d="M15 15 L45 15 M15 15 L15 45" stroke="#c9952a" stroke-width="0.7" opacity="0.5"/></svg></div>
+<div class="corner bl"><svg viewBox="0 0 80 80" fill="none"><path d="M5 5 L5 35 M5 5 L35 5 M5 5 L25 25" stroke="#c9952a" stroke-width="1.5"/><circle cx="5" cy="5" r="3" fill="#c9952a"/><path d="M15 15 L45 15 M15 15 L15 45" stroke="#c9952a" stroke-width="0.7" opacity="0.5"/></svg></div>
+<div class="corner br"><svg viewBox="0 0 80 80" fill="none"><path d="M5 5 L5 35 M5 5 L35 5 M5 5 L25 25" stroke="#c9952a" stroke-width="1.5"/><circle cx="5" cy="5" r="3" fill="#c9952a"/><path d="M15 15 L45 15 M15 15 L15 45" stroke="#c9952a" stroke-width="0.7" opacity="0.5"/></svg></div>
+
+<!-- Particles -->
+<div class="particles" id="particles"></div>
+
+<!-- Casting overlay -->
+<div class="casting-overlay" id="castingOverlay">
+  <div style="text-align:center;margin-bottom:20px;">
+    <div style="color:rgba(201,149,42,0.6);font-size:0.8rem;letter-spacing:0.4em;margin-bottom:16px;">铜钱起卦 · 逐爻显现</div>
+    <div id="yarrowContainer" style="display:flex;flex-direction:column;gap:10px;min-height:200px;"></div>
+  </div>
+  <div class="casting-text" id="castingStatusText">天机运转，卦象显现……</div>
+</div>
+
+<div class="container">
+  <header class="header">
+    <span class="header-symbol">☰ ☵ ☴</span>
+    <h1>易经问道</h1>
+    <div class="header-sub">天地玄黄 · 宇宙洪荒 · 六十四卦演万象</div>
+    <div class="divider"><span>✦</span></div>
+  </header>
+
+  <!-- Question form -->
+  <div class="question-card" id="questionCard">
+    <div class="question-label">心中所问</div>
+    <textarea id="questionInput" placeholder="请将您心中所惑之事娓娓道来，写得越具体，解得越准" maxlength="500"></textarea>
+    <button class="btn-cast" id="castBtn" onclick="castHexagram()">
+      ✦ 起卦问道 ✦
     </button>
-  </section>
+  </div>
 
-  <!-- ========== 结果页 ========== -->
-  <section id="result" class="view" hidden>
-    <div id="capture">
-      <p class="question-chip" id="questionChip"></p>
+  <!-- 今日一卦入口 -->
+  <div class="interp-card daily-entry" id="dailyEntry" onclick="openDaily()" role="button" tabindex="0">
+    <div class="section-tag">今日一卦</div>
+    <div class="daily-entry-row">
+      <div class="hex-lines" id="deLines"></div>
+      <div>
+        <div class="hex-name" id="deName"></div>
+        <div class="hex-title" id="deTitle"></div>
+      </div>
+    </div>
+    <div class="yaoci-rule" id="deGuaCi"></div>
+  </div>
 
-      <section class="card hex-card" aria-label="本卦">
-        <span class="watermark hex-watermark" id="hexWatermark" aria-hidden="true"></span>
-        <div class="hex-num" id="hexNum"></div>
-        <div class="hex-lines" id="hexLines"></div>
-        <h2 class="hex-name" id="hexName"></h2>
-        <div class="hex-title" id="hexTitle"></div>
-        <div class="hex-change" id="hexChange"></div>
-      </section>
+  <!-- Result area -->
+  <div class="result" id="result">
 
-      <section class="card" aria-labelledby="tagPrimary">
-        <h3 class="tag" id="tagPrimary">主断依据</h3>
-        <div id="primaryList"></div>
-        <p class="rule" id="ruleText"></p>
-      </section>
+    <!-- Intent badge -->
+    <div id="intentBadge" style="display:none;text-align:center;margin-bottom:16px;font-family:'ZCOOL XiaoWei',serif;font-size:0.9rem;letter-spacing:0.3em;padding:8px 20px;border:1px solid;border-radius:2px;background:rgba(0,0,0,0.3);"></div>
 
-      <section class="card" aria-labelledby="tagGuaci">
-        <h3 class="tag" id="tagGuaci">卦辞</h3>
-        <p class="raw" id="guaCiRaw"></p>
-        <div class="ai-text" id="guaCiText"></div>
-      </section>
+    <!-- Hexagram visual -->
+    <div class="hexagram-card" id="hexagramCard">
+      <div class="hex-number" id="hexNumber"></div>
+      <div class="hex-lines" id="hexLines"></div>
+      <div class="hex-name" id="hexName"></div>
+      <div class="hex-title" id="hexTitle"></div>
+      <div class="hex-symbol-bg" id="hexSymbolBg"></div>
+    </div>
 
-      <section class="card" aria-labelledby="tagXiang">
-        <h3 class="tag" id="tagXiang">象义</h3>
-        <div class="ai-text" id="xiangYiText"></div>
-      </section>
+    <!-- Moving-line yao ci (原文) -->
+    <div id="yaoCiSection" style="display:none;" class="interp-card">
+      <div class="section-tag">动爻爻辞</div>
+      <div class="yaoci-list" id="yaoCiList"></div>
+      <div class="yaoci-rule" id="yaoCiRule"></div>
+    </div>
 
-      <section class="card answer" aria-labelledby="tagAnswer">
-        <h3 class="tag tag-solid" id="tagAnswer">针对所问</h3>
-        <div class="ai-text" id="answerText"></div>
-      </section>
-
-      <section class="card" aria-labelledby="tagAdvice">
-        <h3 class="tag" id="tagAdvice">趋吉避凶</h3>
-        <div class="ai-text" id="adviceText"></div>
-      </section>
-
-      <button type="button" class="btn-ghost no-capture" id="retryBtn" hidden>重新解读</button>
-
-      <section class="card" id="followSection" aria-labelledby="tagFollow" hidden>
-        <h3 class="tag" id="tagFollow">追问</h3>
-        <div id="followList"></div>
-        <div class="no-capture" id="followForm">
-          <label class="sr-only" for="followInput">就此卦再问</label>
-          <input type="text" id="followInput" maxlength="200" placeholder="就这一卦再问一句，比如：如果公司挽留加薪呢？">
-          <button type="button" class="btn-gold" id="followBtn">追问</button>
-          <p class="hint" id="followHint"></p>
+    <!-- Changed hexagram -->
+    <div id="changedHexSection" style="display:none;" class="interp-card">
+      <div class="section-tag">变 卦</div>
+      <div style="display:flex;align-items:center;gap:30px;flex-wrap:wrap;">
+        <div>
+          <div style="color:rgba(201,149,42,0.5);font-size:0.75rem;letter-spacing:0.3em;margin-bottom:8px;">共 <span id="movingCount"></span> 动爻，卦象转化为</div>
+          <div style="display:flex;align-items:center;gap:20px;">
+            <div class="hex-lines-sm" id="changedHexLines" style="display:flex;flex-direction:column-reverse;gap:6px;"></div>
+            <div>
+              <div style="font-family:'ZCOOL XiaoWei',serif;font-size:2rem;color:var(--gold-light);" id="changedHexName"></div>
+              <div style="font-size:0.85rem;color:rgba(245,234,216,0.6);" id="changedHexTitle"></div>
+            </div>
+          </div>
         </div>
-      </section>
+        <div style="color:rgba(245,234,216,0.4);font-size:0.8rem;line-height:1.8;flex:1;min-width:180px;">
+          动爻为阴阳转化之机，<br>本卦示现状，变卦示走向，<br>两卦合参方得全象。
+        </div>
+      </div>
     </div>
 
-    <div class="actions no-capture">
-      <button type="button" class="btn-ghost" id="copyBtn">复制全文</button>
-      <button type="button" class="btn-ghost" id="imageBtn">存为图片</button>
+    <!-- Gua Ci -->
+    <div class="interp-card">
+      <div class="section-tag">卦 辞</div>
+      <div class="interp-text" id="guaCiText">
+        <div class="ai-loading">
+          <span>正在推演</span>
+          <div class="dot-loader"><span></span><span></span><span></span></div>
+        </div>
+      </div>
     </div>
-    <button type="button" class="btn-ghost btn-reset" id="resetBtn">重新起卦</button>
-  </section>
+
+    <!-- Interpretation -->
+    <div class="interp-card">
+      <div class="section-tag">象 义</div>
+      <div class="interp-text" id="xiangYiText">
+        <div class="ai-loading">
+          <span>天机流转</span>
+          <div class="dot-loader"><span></span><span></span><span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Answer to question -->
+    <div class="answer-card">
+      <div class="section-tag">针对所问</div>
+      <div class="interp-text" id="answerText">
+        <div class="ai-loading">
+          <span>卦象解读中</span>
+          <div class="dot-loader"><span></span><span></span><span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Advice -->
+    <div class="interp-card">
+      <div class="section-tag">趋吉避凶</div>
+      <div class="interp-text" id="adviceText">
+        <div class="ai-loading">
+          <span>指引显现</span>
+          <div class="dot-loader"><span></span><span></span><span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-reset no-capture" id="retryBtn" style="display:none;margin:0 0 16px" onclick="retryReading()">✦ 重新解读 ✦</button>
+
+    <!-- 追问 -->
+    <div class="interp-card" id="followSection" style="display:none;">
+      <div class="section-tag">追 问</div>
+      <div id="followList"></div>
+      <div class="no-capture" id="followForm">
+        <textarea id="followInput" maxlength="200" placeholder="就这一卦再问一句，写得具体些"></textarea>
+        <button class="btn-reset" id="followBtn" onclick="askFollowup()">✦ 就此卦追问 ✦</button>
+        <div class="yaoci-rule" id="followHint">每卦可追问三次</div>
+      </div>
+    </div>
+
+    <div class="result-actions no-capture" id="resultActions">
+      <button onclick="copyResultText()">📋 复制全文</button>
+      <button onclick="saveResultImage(this)">🖼 保存为图片</button>
+    </div>
+    <button class="btn-reset no-capture" onclick="resetDivination()">✦ 重新起卦 ✦</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
 
   <footer class="footer">
-    <div>易有太极，是生两仪</div>
-    <div>此占卜仅供参考，人生路途，终须自己把握</div>
+    <div>易有太极，是生两仪，两仪生四象，四象生八卦</div>
+    <div style="margin-top:8px; opacity:0.6">此占卜仅供参考，人生路途，终须自己把握</div>
   </footer>
-</main>
-
-<!-- 起卦遮罩 -->
-<div class="casting" id="casting" hidden>
-  <div class="casting-label">铜钱起卦　逐爻显现</div>
-  <div class="casting-rows" id="castingRows"></div>
-  <div class="casting-status glow" id="castingStatus" role="status">虔心起卦，天机感应中……</div>
 </div>
 
-<!-- 问卦记录 -->
-<div class="sheet" id="historyPanel" role="dialog" aria-modal="true" aria-labelledby="historyTitle" hidden>
-  <div class="sheet-inner">
-    <div class="sheet-head">
-      <h2 id="historyTitle">问卦记录</h2>
-      <button type="button" class="btn-close" data-close>关闭</button>
-    </div>
-    <p class="sheet-note">记录只保存在这台设备的这个浏览器里。</p>
-    <div id="historyList"></div>
-  </div>
-</div>
 
-<!-- 卦典 -->
-<div class="sheet" id="dictPanel" role="dialog" aria-modal="true" aria-labelledby="dictTitle" hidden>
-  <div class="sheet-inner">
-    <div class="sheet-head">
-      <h2 id="dictTitle">六十四卦</h2>
-      <button type="button" class="btn-close" data-close>关闭</button>
-    </div>
-    <label class="sr-only" for="dictSearch">查找卦名</label>
-    <input type="search" id="dictSearch" class="dict-search" placeholder="输入卦名查找，如：井、水风">
-    <div class="dict-grid" id="dictGrid"></div>
-    <div id="dictDetail"></div>
-  </div>
-</div>
-
-<!-- 今日一卦 -->
-<div class="sheet" id="dailyPanel" role="dialog" aria-modal="true" aria-labelledby="dailyTitle" hidden>
-  <div class="sheet-inner">
-    <div class="sheet-head">
-      <h2 id="dailyTitle">今日一卦</h2>
-      <button type="button" class="btn-close" data-close>关闭</button>
-    </div>
-    <section class="card hex-card">
-      <span class="watermark hex-watermark" id="dWatermark" aria-hidden="true"></span>
-      <div class="hex-num" id="dNum"></div>
-      <div class="hex-lines" id="dLines"></div>
-      <h3 class="hex-name" id="dName"></h3>
-      <div class="hex-title" id="dTitle"></div>
-    </section>
-    <section class="card">
-      <h3 class="tag">卦辞</h3>
-      <p class="raw" id="dGuaCiRaw"></p>
-      <div class="ai-text" id="dGuaCi"></div>
-    </section>
-    <section class="card">
-      <h3 class="tag">象义</h3>
-      <div class="ai-text" id="dXiangYi"></div>
-    </section>
-    <section class="card answer">
-      <h3 class="tag tag-solid">今日指引</h3>
-      <div class="ai-text" id="dAnswer"></div>
-    </section>
-    <section class="card">
-      <h3 class="tag">今日宜忌</h3>
-      <div class="ai-text" id="dAdvice"></div>
-    </section>
-    <button type="button" class="btn-ghost" id="dRetry" hidden>重新获取</button>
-  </div>
-</div>
-
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="/hexagrams.js"></script>
 <script src="/iching-core.js"></script>
